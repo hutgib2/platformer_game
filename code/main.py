@@ -48,6 +48,13 @@ class Game:
         Fire(fire_surf, pos, self.all_sprites, shooter)
         self.audio['shoot'].play()
 
+    def create_cannonball(self):
+        direction = pygame.Vector2(0,-15)
+        direction.x = (self.player.rect.x - self.boss.rect.x) * 0.85
+        Cannonball(self.cannon_ball_surf, self.boss.rect.midtop, direction, (self.all_sprites, self.boss.bullet_sprites))
+        # Fire(pygame.transform.rotate(self.fire_surf, -90), self.boss.rect.midtop, self.all_sprites, self.boss)
+
+
     def load_assets(self):
         self.player_frames = import_folder('images', 'player')
         self.bullet_surf = import_image('images', 'gun', 'bullet')
@@ -58,6 +65,8 @@ class Game:
         self.worm_frames = import_folder('images', 'enemies', 'worm')
         self.boss_surf = import_image('images', 'enemies', 'boss')
         self.boss_surf = pygame.transform.smoothscale(self.boss_surf, (128, 128))
+        self.cannon_ball_surf = import_image('images', 'gun', 'cannonball')
+        self.cannon_ball_surf = pygame.transform.smoothscale(self.cannon_ball_surf, (64, 64))
         self.win_screen = import_image('images', 'screens', 'win')
         self.lose_screen = import_image('images', 'screens', 'game_over')
         self.audio = audio_importer('audio')
@@ -87,7 +96,7 @@ class Game:
             if obj.name == 'Finish Point':
                 self.finish_point = pygame.FRect(obj.x, obj.y, obj.width, obj.height)
             if obj.name == 'Boss_Pos':
-                self.boss = Boss((obj.x, obj.y), self.boss_surf, (self.all_sprites, self.enemy_sprites), self.player, self.create_bullet)
+                self.boss = Boss((obj.x, obj.y), self.boss_surf, (self.all_sprites, self.enemy_sprites), self.player, self.create_bullet, self.create_cannonball)
 
     def collision(self):
         for bullet in self.player.bullet_sprites:

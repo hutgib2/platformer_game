@@ -20,28 +20,42 @@ class Bullet(Sprite):
         if self.rect.x >= WINDOW_WIDTH or self.rect.x <= 0:
             self.kill()
 
+class Cannonball(Sprite):
+    def __init__(self, surf, pos, direction, groups):
+        super().__init__(pos, surf, groups)
+        self.direction = direction
+        self.gravity = 50
+        self.speed = 400
+
+    def update(self, dt):
+        self.rect.x += self.direction.x * dt
+        self.direction.y += self.gravity * dt
+        self.rect.y += self.direction.y
+        if self.rect.y > WINDOW_HEIGHT:
+            self.kill()
+
 class Fire(Sprite):
     def __init__(self, surf, pos, groups, shooter):
         super().__init__(pos, surf, groups)
-        self.player = shooter
+        self.shooter = shooter
         self.flip = shooter.flip
         self.timer = Timer(75, autostart = True, func = self.kill)
         self.y_offset = pygame.Vector2(0, 8)
-        if self.player.flip:
-            self.rect.midright = self.player.rect.midleft + self.y_offset
+        if self.shooter.flip:
+            self.rect.midright = self.shooter.rect.midleft + self.y_offset
             self.image = pygame.transform.flip(self.image, True, False)
         else:
-            self.rect.midleft = self.player.rect.midright + self.y_offset
+            self.rect.midleft = self.shooter.rect.midright + self.y_offset
 
     def update(self, _):
         self.timer.update()
 
-        if self.player.flip:
-            self.rect.midright = self.player.rect.midleft + self.y_offset
+        if self.shooter.flip:
+            self.rect.midright = self.shooter.rect.midleft + self.y_offset
         else:
-            self.rect.midleft = self.player.rect.midright + self.y_offset
+            self.rect.midleft = self.shooter.rect.midright + self.y_offset
         
-        if self.flip != self.player.flip:
+        if self.flip != self.shooter.flip:
             self.kill()
 
 
@@ -55,11 +69,12 @@ class AnimatedSprite(Sprite):
         self.image = self.frames[int(self.frame_index) % len(self.frames)]
 
 class Boss(Sprite):
-    def __init__(self, pos, surf, groups, player, create_bullet):
+    def __init__(self, pos, surf, groups, player, create_bullet, create_cannonball):
         super().__init__(pos, surf, groups)
         self.create_bullet = create_bullet
         self.death_timer = Timer(200, func = self.kill)
-        self.shoot_timer = Timer(1000, lambda: create_bullet(self.rect.center, -1, self), repeat=True, autostart=True)
+        self.gun_timer = Timer(1000, lambda: create_bullet(self.rect.center, -1, self), repeat=True, autostart=True)
+        self.cannon_timer = Timer(3000, lambda: create_cannonball(), repeat=True, autostart=True)
         self.lives = 5
         self.bullet_sprites = pygame.sprite.Group()
         self.player = player
@@ -71,7 +86,8 @@ class Boss(Sprite):
         self.image.set_colorkey('black')
 
     def update(self, _):
-        self.shoot_timer.update()
+        self.gun_timer.update()
+        self.cannon_timer.update()
         self.death_timer.update()
         pass
 
