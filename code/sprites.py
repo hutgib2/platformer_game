@@ -74,7 +74,7 @@ class Boss(Sprite):
         self.create_bullet = create_bullet
         self.death_timer = Timer(200, func = self.kill)
         self.gun_timer = Timer(1000, lambda: create_bullet(self.rect.center, -1, self), repeat=True, autostart=True)
-        self.cannon_timer = Timer(3000, lambda: create_cannonball(), repeat=True, autostart=True)
+        self.cannon_timer = Timer(3000, create_cannonball, repeat=True, autostart=True)
         self.lives = 5
         self.bullet_sprites = pygame.sprite.Group()
         self.player = player
