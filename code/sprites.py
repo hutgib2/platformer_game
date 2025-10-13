@@ -21,16 +21,16 @@ class Bullet(Sprite):
             self.kill()
 
 class Cannonball(Sprite):
-    def __init__(self, surf, pos, direction, groups):
+    def __init__(self, surf, pos, speed, direction, groups):
         super().__init__(pos, surf, groups)
         self.direction = direction
         self.gravity = 50
-        self.speed = 400
+        self.speed = speed
 
     def update(self, dt):
-        self.rect.x += self.direction.x * dt
-        self.direction.y += self.gravity * dt
-        self.rect.y += self.direction.y
+        self.direction.y += self.gravity * self.speed * dt
+        self.rect.x += self.direction.x * self.speed * dt
+        self.rect.y += self.direction.y * self.speed * dt
         if self.rect.y > WINDOW_HEIGHT:
             self.kill()
 

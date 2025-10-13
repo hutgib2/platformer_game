@@ -4,6 +4,7 @@ from groups import AllSprites
 from support import * 
 from timer import Timer
 from random import randint
+import math
 
 # TODO LIST
 # IN PROGRESS - 
@@ -49,9 +50,15 @@ class Game:
         self.audio['shoot'].play()
 
     def create_cannonball(self):
-        direction = pygame.Vector2(0,-15)
-        direction.x = (self.player.rect.x - self.boss.rect.x) * 0.85
-        Cannonball(self.cannon_ball_surf, self.boss.rect.midtop, direction, (self.all_sprites, self.boss.bullet_sprites))
+        x0, y0 = self.boss.rect.midtop
+        xf, yf = self.player.rect.midtop
+        g = 50
+        vy = -125
+        t = ((-vy) + math.sqrt((vy*vy) - (2*g)*(y0 - yf))) / g
+        vx = (xf - x0) / t
+        direction = pygame.Vector2(vx, vy)
+        
+        Cannonball(self.cannon_ball_surf, self.boss.rect.midtop, 8, direction, (self.all_sprites, self.boss.bullet_sprites))
         # Fire(pygame.transform.rotate(self.fire_surf, -90), self.boss.rect.midtop, self.all_sprites, self.boss)
 
 
