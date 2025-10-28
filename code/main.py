@@ -6,11 +6,6 @@ from timer import Timer
 from random import randint
 import math
 
-# TODO LIST
-# IN PROGRESS - 
-# NEXT - 
-
-
 class Game:
     def __init__(self):
         pygame.init()
